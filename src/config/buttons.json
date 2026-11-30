@@ -28,13 +28,14 @@
         "alt": "minoa"
     },
     {
+        "src": "https://sundei.ee/sfa.gif",
+        "href": "https://sundei.ee/",
+        "alt": "sundei"
+    },
+    {
         "src": "https://incr.easrng.net/badge?key=hazelcaffe",
         "href": null,
         "iframe": true
-    },
-    {
-        "file": "lesbian.png",
-        "href": null
     },
 
     {
