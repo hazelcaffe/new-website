@@ -39,6 +39,15 @@ function getCustomStatus(activities: Activity[] = []): string | null {
 }
 
 /**
+ * Builds a CDN URL for the user's avatar, keeping animated avatars animated.
+ */
+function avatarUrl(user: NonNullable<LanyardResponse["data"]>["discord_user"]): string | null {
+    if (!user?.avatar) return null;
+    const extension = user.avatar.startsWith("a_") ? "gif" : "png";
+    return `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.${extension}?size=256`;
+}
+
+/**
  * Normalizes Lanyard's response so clients do not depend on its upstream schema.
  */
 async function loadDiscordPresence() {
@@ -63,9 +72,7 @@ async function loadDiscordPresence() {
             getCustomStatus(presence.activities) ||
             (status === "offline" ? statuses[Math.floor(Math.random() * statuses.length)] : null),
         username: presence.discord_user?.global_name || presence.discord_user?.username || null,
-        avatarUrl: presence.discord_user?.avatar
-            ? `https://cdn.discordapp.com/avatars/${presence.discord_user.id}/${presence.discord_user.avatar}.png?size=128`
-            : null,
+        avatarUrl: avatarUrl(presence.discord_user),
         updatedAt: new Date().toISOString()
     };
 }

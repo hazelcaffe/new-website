@@ -62,14 +62,18 @@ import site from "../config/site.json";
         const avatarFallback = card.querySelector<HTMLElement>("[data-avatar-fallback]");
         const status = card.querySelector<HTMLElement>("[data-discord-status]");
 
-        function renderAvatar() {
-            if (!avatarButton || !avatarImage || !avatarFallback) return;
+        /**
+         * Mirrors the current Discord avatar and keeps the pixel computer when there is none.
+         */
+        function renderAvatar(avatarUrl: string | null) {
+            if (!avatarButton || !avatarImage || !avatarFallback || !avatarUrl) return;
+            if (avatarImage.getAttribute("src") === avatarUrl) return;
 
-            avatarButton.ariaLabel = "Show Hazel's profile picture";
-            avatarButton.title = "Click to show profile picture";
+            avatarButton.ariaLabel = "Hazel's Discord avatar";
+            avatarButton.title = "Hazel's Discord avatar";
 
-            avatarImage.src = "/pfp.png";
-            avatarImage.alt = "Hazel's profile picture";
+            avatarImage.src = avatarUrl;
+            avatarImage.alt = "Hazel's Discord avatar";
             avatarImage.hidden = false;
             avatarFallback.hidden = true;
         }
@@ -80,7 +84,7 @@ import site from "../config/site.json";
                 const data: DiscordData & { error?: string } = await response.json();
                 if (!response.ok) throw new Error(data.error || "Discord unavailable");
                 if (status) status.textContent = data.statusText || "no custom status";
-                renderAvatar();
+                renderAvatar(data.avatarUrl);
             } catch (error) {
                 if (status) {
                     status.textContent =

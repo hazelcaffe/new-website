@@ -4,6 +4,9 @@
     "main": "@astrojs/cloudflare/entrypoints/server",
     "compatibility_date": "2026-11-29",
     "compatibility_flags": ["nodejs_compat"],
+    "routes": [{ "pattern": "qwq.sh", "custom_domain": true }],
+    "workers_dev": true,
+    "preview_urls": true,
     "assets": {
         "binding": "ASSETS"
     },
