@@ -1,0 +1,8 @@
+/rss.xml
+  Content-Type: application/rss+xml; charset=utf-8
+
+/atom.xml
+  Content-Type: application/atom+xml; charset=utf-8
+
+/feed.json
+  Content-Type: application/feed+json; charset=utf-8

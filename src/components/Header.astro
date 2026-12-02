@@ -1,15 +1,7 @@
 ---
-import { execFileSync } from "node:child_process";
 import site from "../config/site.json";
 
-let commit = process.env.GITHUB_SHA?.slice(0, 7) || "source";
-try {
-    commit = execFileSync("git", ["rev-parse", "--short=7", "HEAD"], {
-        encoding: "utf8"
-    }).trim();
-} catch {
-    // Deployments without Git metadata retain a useful source link.
-}
+const commit = __BUILD_COMMIT__;
 
 const commitUrl =
     commit === "source"

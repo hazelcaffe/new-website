@@ -1,13 +1,29 @@
+import { env } from "cloudflare:workers";
 import type { APIRoute } from "astro";
 import statuses from "../../content/statuses.json";
-import { withCache } from "../../lib/cache";
-import { env } from "../../lib/env";
+import { withEdgeCache } from "../../lib/edge-cache";
+
+export const prerender = false;
 
 type Activity = {
     emoji?: { name?: string };
     name?: string;
     state?: string;
     type?: number;
+};
+
+type LanyardResponse = {
+    success?: boolean;
+    data?: {
+        activities?: Activity[];
+        discord_status?: string;
+        discord_user?: {
+            avatar?: string | null;
+            global_name?: string | null;
+            id: string;
+            username?: string;
+        };
+    };
 };
 
 /**
@@ -34,7 +50,7 @@ async function loadDiscordPresence() {
         throw new Error(`Lanyard returned HTTP ${upstream.status}`);
     }
 
-    const payload = await upstream.json();
+    const payload = (await upstream.json()) as LanyardResponse;
     if (!payload.success || !payload.data) {
         throw new Error("Lanyard did not return presence data");
     }
@@ -59,7 +75,7 @@ async function loadDiscordPresence() {
  */
 export const GET: APIRoute = async () => {
     try {
-        const response = await withCache("discord-presence", 10_000, loadDiscordPresence);
+        const response = await withEdgeCache("discord-presence", 10, loadDiscordPresence);
 
         return Response.json(response, {
             headers: { "Cache-Control": "public, max-age=5, stale-while-revalidate=10" }

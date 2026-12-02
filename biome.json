@@ -9,9 +9,9 @@
             "!!.astro",
             "!!public/88x31",
             "!!public/icons",
-            "!!public/pfps",
             "!!public/oneko.js",
-            "!!visitors.json"
+            "!!.wrangler",
+            "!!worker-configuration.d.ts"
         ]
     },
     "formatter": {

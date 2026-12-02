@@ -1,5 +1,7 @@
 import type { APIRoute } from "astro";
-import { withCache } from "../../lib/cache";
+import { withEdgeCache } from "../../lib/edge-cache";
+
+export const prerender = false;
 
 const repositoryPattern = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
 
@@ -14,7 +16,7 @@ async function loadStarCount(repository: string): Promise<number> {
         }
     });
     if (!upstream.ok) throw new Error(`GitHub returned HTTP ${upstream.status}`);
-    const payload = await upstream.json();
+    const payload = (await upstream.json()) as { stargazers_count?: number };
     return Number(payload.stargazers_count) || 0;
 }
 
@@ -28,7 +30,7 @@ export const GET: APIRoute = async ({ url }) => {
     }
 
     try {
-        const stars = await withCache(`github-stars:${repository}`, 15 * 60_000, () =>
+        const stars = await withEdgeCache(`github-stars:${repository}`, 15 * 60, () =>
             loadStarCount(repository)
         );
 

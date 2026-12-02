@@ -67,7 +67,7 @@ const repository = repo ? new URL(repo).pathname.replace(/^\/|\/$/g, "") : null;
 
         fetch(`/api/github-stars?repo=${encodeURIComponent(repository)}`)
             .then(async (response) => {
-                const data = await response.json();
+                const data = (await response.json()) as { stars: number; error?: string };
                 if (!response.ok) throw new Error(data.error);
                 return data;
             })

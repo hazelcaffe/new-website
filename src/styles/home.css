@@ -160,26 +160,6 @@
     margin: 0;
 }
 
-.last-update {
-    margin-top: 14px;
-    padding: 10px;
-    border: 1px dashed var(--hot-pink);
-    background: var(--pale-pink);
-}
-
-.last-update strong {
-    color: var(--deep-pink);
-    font-family: var(--pixel);
-    font-size: 17px;
-    font-weight: 400;
-}
-
-.last-update p {
-    margin: 5px 0 0;
-    line-height: 1.5;
-    overflow-wrap: anywhere;
-}
-
 .mini-panel {
     padding: 13px;
     text-align: center;

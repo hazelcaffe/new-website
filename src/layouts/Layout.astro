@@ -15,9 +15,8 @@ const {
     type = "profile",
     title = site.meta.title
 } = Astro.props;
-Astro.response.headers.set("Cache-Control", "no-store, max-age=0");
-Astro.response.headers.set("CDN-Cache-Control", "no-store");
-const canonicalUrl = new URL(Astro.url.pathname, site.meta.siteUrl).toString();
+const canonicalPath = Astro.url.pathname.replace(/(\/index)?\.html$/, "") || "/";
+const canonicalUrl = new URL(canonicalPath, site.meta.siteUrl).toString();
 const socialImageUrl = new URL(image, site.meta.siteUrl).toString();
 const jsonLd = {
     "@context": "https://schema.org",

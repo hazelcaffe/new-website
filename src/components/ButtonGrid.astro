@@ -4,7 +4,7 @@ import { loadButtons } from "../lib/buttons";
 const ownerButtonPath = "/88x31/hazelcaffe.png";
 const ownerButtonEmbed =
     '<a href="https://qwq.sh"><img src="https://qwq.sh/88x31/hazelcaffe.png" alt="Hazel\'s website"></a>';
-const buttons = (await loadButtons()).filter((button) => button.src !== ownerButtonPath);
+const buttons = loadButtons().filter((button) => button.src !== ownerButtonPath);
 ---
 
 <div class="button-collection" data-button-collection data-embed={ownerButtonEmbed}>

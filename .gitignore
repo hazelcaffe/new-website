@@ -1,8 +1,9 @@
 node_modules/
 .pnpm-store/
 .env
-visitors.json
+.dev.vars
 dist/
 .astro/
+.wrangler/
+worker-configuration.d.ts
 .DS_Store
-data/

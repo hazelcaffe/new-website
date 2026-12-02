@@ -1,0 +1,23 @@
+{
+    "$schema": "node_modules/wrangler/config-schema.json",
+    "name": "qwq-sh",
+    "main": "@astrojs/cloudflare/entrypoints/server",
+    "compatibility_date": "2026-11-29",
+    "compatibility_flags": ["nodejs_compat"],
+    "assets": {
+        "binding": "ASSETS"
+    },
+    "observability": {
+        "enabled": true
+    },
+    "vars": {
+        "DISCORD_USER_ID": "1434354440537772087"
+    },
+    "d1_databases": [
+        {
+            "binding": "DB",
+            "database_name": "qwq-sh",
+            "migrations_dir": "migrations"
+        }
+    ]
+}

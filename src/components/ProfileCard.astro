@@ -47,11 +47,6 @@ import site from "../config/site.json";
                 <dd data-discord-status>checking discord...</dd>
             </div>
         </dl>
-
-        <aside class="last-update" data-last-update hidden>
-            <strong>last update</strong>
-            <p></p>
-        </aside>
     </div>
 </section>
 
@@ -61,18 +56,11 @@ import site from "../config/site.json";
         statusText: string | null;
     };
 
-    type LastUpdate = {
-        text: string;
-        updatedAt: string;
-    };
-
     for (const card of document.querySelectorAll<HTMLElement>("[data-profile-card]")) {
         const avatarButton = card.querySelector<HTMLButtonElement>("[data-avatar-button]");
         const avatarImage = card.querySelector<HTMLImageElement>("[data-avatar-image]");
         const avatarFallback = card.querySelector<HTMLElement>("[data-avatar-fallback]");
         const status = card.querySelector<HTMLElement>("[data-discord-status]");
-        const lastUpdate = card.querySelector<HTMLElement>("[data-last-update]");
-        const lastUpdateText = lastUpdate?.querySelector("p");
 
         function renderAvatar() {
             if (!avatarButton || !avatarImage || !avatarFallback) return;
@@ -103,22 +91,6 @@ import site from "../config/site.json";
             }
         }
 
-        async function loadLastUpdate() {
-            try {
-                const response = await fetch("/api/last-update", { cache: "no-store" });
-                const data: LastUpdate & { error?: string } = await response.json();
-                if (!response.ok) throw new Error(data.error || "Last update unavailable");
-                if (!lastUpdate || !lastUpdateText) return;
-                lastUpdate.title = `Last updated ${new Date(data.updatedAt).toLocaleString()}`;
-                lastUpdateText.textContent = data.text;
-                lastUpdate.hidden = false;
-            } catch {
-                if (lastUpdate) lastUpdate.hidden = true;
-            }
-        }
-
-        void loadLastUpdate();
         void pollDiscord();
-        window.setInterval(loadLastUpdate, 30_000);
     }
 </script>

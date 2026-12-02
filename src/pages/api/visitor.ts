@@ -1,6 +1,7 @@
 import type { APIRoute } from "astro";
-import { env } from "../../lib/env";
-import { getVisitorIp, readVisitors, recordVisitor } from "../../lib/visitors";
+import { countVisitors, recordVisitor } from "../../lib/visitors";
+
+export const prerender = false;
 
 const noStoreHeaders = {
     Allow: "GET, POST, OPTIONS",
@@ -9,46 +10,44 @@ const noStoreHeaders = {
 };
 
 /**
- * Advertises supported methods for proxies and clients that perform preflight checks.
+ * Cloudflare always sets cf-connecting-ip on requests that reach a Worker.
+ */
+function visitorIp(request: Request, clientAddress: string | undefined): string {
+    return request.headers.get("cf-connecting-ip")?.trim() || clientAddress || "unknown";
+}
+
+/**
+ * Converts storage failures into a stable client-facing error.
+ */
+async function respond(load: () => Promise<object>): Promise<Response> {
+    try {
+        return Response.json(await load(), { headers: noStoreHeaders });
+    } catch (error) {
+        console.error("Visitor counter error:", error);
+        return Response.json(
+            { error: "Visitor counter is temporarily unavailable." },
+            { status: 500, headers: noStoreHeaders }
+        );
+    }
+}
+
+/**
+ * Advertises supported methods for clients that perform preflight checks.
  */
 export const OPTIONS: APIRoute = () => new Response(null, { status: 204, headers: noStoreHeaders });
 
 /**
- * Reads the count or records through a GET fallback for restrictive production proxies.
+ * Reads the count, or records the caller when `?record=1` is present.
  */
-export const GET: APIRoute = async ({ request, clientAddress }) => {
-    try {
-        const url = new URL(request.url);
-        if (url.searchParams.get("record") === "1") {
-            const result = await recordVisitor(
-                getVisitorIp(request, clientAddress, env.TRUST_PROXY)
-            );
-            return Response.json(result, { headers: noStoreHeaders });
-        }
-
-        const visitors = await readVisitors();
-        return Response.json({ count: visitors.length }, { headers: noStoreHeaders });
-    } catch (error) {
-        console.error("Visitor counter error:", error);
-        return Response.json(
-            { error: "Visitor counter is temporarily unavailable." },
-            { status: 500, headers: noStoreHeaders }
-        );
-    }
-};
+export const GET: APIRoute = ({ request, clientAddress, url }) =>
+    respond(async () =>
+        url.searchParams.get("record") === "1"
+            ? recordVisitor(visitorIp(request, clientAddress))
+            : { count: await countVisitors() }
+    );
 
 /**
- * Retains the conventional mutation endpoint for clients whose proxy allows POST requests.
+ * Records the caller and returns the updated count.
  */
-export const POST: APIRoute = async ({ request, clientAddress }) => {
-    try {
-        const result = await recordVisitor(getVisitorIp(request, clientAddress, env.TRUST_PROXY));
-        return Response.json(result, { headers: noStoreHeaders });
-    } catch (error) {
-        console.error("Visitor counter error:", error);
-        return Response.json(
-            { error: "Visitor counter is temporarily unavailable." },
-            { status: 500, headers: noStoreHeaders }
-        );
-    }
-};
+export const POST: APIRoute = ({ request, clientAddress }) =>
+    respond(() => recordVisitor(visitorIp(request, clientAddress)));
