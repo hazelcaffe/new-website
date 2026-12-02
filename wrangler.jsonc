@@ -17,6 +17,7 @@
         {
             "binding": "DB",
             "database_name": "qwq-sh",
+            "database_id": "dab3a8b4-5fae-404c-a2d8-7c4d755669f2",
             "migrations_dir": "migrations"
         }
     ]
